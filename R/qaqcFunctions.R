@@ -2251,6 +2251,12 @@ parseQDate <- function(x) {
 
 # just trying converting any .tf or .csv files to a calibration
 findCalibration <- function(dir, cal=NULL) {
+    if(!is.null(cal)) {
+        calNum <- suppressWarnings(as.numeric(cal))
+        if(!is.na(calNum)) {
+            return(cal)
+        }
+    }
     files <- list.files(dir, full.names=TRUE, recursive=FALSE)
     hasTf <- grepl('tf$', files)
     hasCsv <- grepl('csv$', files)
