@@ -2009,18 +2009,21 @@ nefscSmartToLog <- function(secrets, loadAll=FALSE) {
                deviceId = 'ST600 Serial Number:',
                multiChannel = 'Is SoundTrap single channel or multi-channel?',
                channel1 = 'Channel 1: Hydrophone Serial Number',
-               channel2 = 'Channel 2: Hydrophone Serial Number')
+               channel2 = 'Channel 2: Hydrophone Serial Number',
+               hydroSN = 'Hydrophone Receiver SN')
     status <- left_join(status, dep, by=c('projectName', 'deviceId'),
                         relationship='one-to-one')
     status <- left_join(status, recorder, by='deviceId') %>% 
         left_join(rename(recorder, ch1sens=sensitivity), by=c('channel1'='deviceId')) %>% 
-        left_join(rename(recorder, ch2sens=sensitivity), by=c('channel2'='deviceId'))
+        left_join(rename(recorder, ch2sens=sensitivity), by=c('channel2'='deviceId')) %>% 
+        left_join(rename(recorder, hydroSN=deviceId, calibration=sensitivity), by='hydroSN')
     # status <- left_join(status, recorder, by='deviceId')
     noSens <- is.na(status$sensitivity)
     if(any(noSens)) {
         warning('\nCould not find matching sensitivity values for ', sum(noSens),
                 ' recording devices:\n', 
-                paste0(status$deviceName[noSens], collapse=', '))
+                paste0(status$deviceName[noSens], collapse=', '),
+                ' from deployments ', printN(status$projectName[noSens]))
     }
     isMulti <- !is.na(status$multiChannel) & status$multiChannel == 'Multiple Channels'
     miss1 <- is.na(status$ch1sens[isMulti])
@@ -2076,7 +2079,7 @@ nefscSmartToLog <- function(secrets, loadAll=FALSE) {
         deviceName = status$deviceName,
         deviceId = status$deviceId,
         sensitivity = status$sensitivity,
-        calibration = NA,
+        calibration = status$calibration,
         usableStart = status$usableStart,
         usableEnd = status$usableEnd,
         qaqcStatus = status$qaqcStatus,
