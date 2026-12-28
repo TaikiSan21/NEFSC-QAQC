@@ -2041,7 +2041,7 @@ nefscSmartToLog <- function(secrets, loadAll=FALSE) {
                 ' from deployment(s) ', printN(missDeps, Inf))
     }
     status$sensitivity <- as.character(status$sensitivity)
-    status$calibration <- as.character(status$calibration)
+    # status$calibration <- as.character(status$calibration)
     for(i in which(isMulti)) {
         if(any(miss1 | miss2) &&
            status$projectName[i] %in% missDeps) {
@@ -2084,7 +2084,7 @@ nefscSmartToLog <- function(secrets, loadAll=FALSE) {
         deviceName = status$deviceName,
         deviceId = status$deviceId,
         sensitivity = status$sensitivity,
-        calibration = status$calibration,
+        # calibration = status$calibration,
         usableStart = status$usableStart,
         usableEnd = status$usableEnd,
         qaqcStatus = status$qaqcStatus,
