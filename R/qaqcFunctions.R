@@ -2016,7 +2016,7 @@ nefscSmartToLog <- function(secrets, loadAll=FALSE) {
     status <- left_join(status, recorder, by='deviceId') %>% 
         left_join(rename(recorder, ch1sens=sensitivity), by=c('channel1'='deviceId')) %>% 
         left_join(rename(recorder, ch2sens=sensitivity), by=c('channel2'='deviceId')) %>% 
-        left_join(rename(recorder, hydroSN=deviceId, calibration=sensitivity), by='hydroSN')
+        left_join(rename(recorder, hydroSN=deviceId, hydroSens=sensitivity), by='hydroSN')
     # status <- left_join(status, recorder, by='deviceId')
     noSens <- is.na(status$sensitivity)
     if(any(noSens)) {
@@ -2024,6 +2024,11 @@ nefscSmartToLog <- function(secrets, loadAll=FALSE) {
                 ' recording devices:\n', 
                 paste0(status$deviceName[noSens], collapse=', '),
                 ' from deployments ', printN(status$projectName[noSens]))
+    }
+    addSens <- !is.na(status$hydroSens)
+    if(any(addSens)) {
+        sens <- -1*abs(as.numeric(status$sensitivity[i])) - abs(status$ch2sens[i])
+        status$sensitivity[addSens] <- status$sensitivity[addSens] + status$hydroSens[addSens]
     }
     isMulti <- !is.na(status$multiChannel) & status$multiChannel == 'Multiple Channels'
     miss1 <- is.na(status$ch1sens[isMulti])
