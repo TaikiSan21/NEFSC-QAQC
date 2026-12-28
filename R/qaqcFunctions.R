@@ -2027,7 +2027,6 @@ nefscSmartToLog <- function(secrets, loadAll=FALSE) {
     }
     addSens <- !is.na(status$hydroSens)
     if(any(addSens)) {
-        sens <- -1*abs(as.numeric(status$sensitivity[i])) - abs(status$ch2sens[i])
         status$sensitivity[addSens] <- status$sensitivity[addSens] + status$hydroSens[addSens]
     }
     isMulti <- !is.na(status$multiChannel) & status$multiChannel == 'Multiple Channels'
